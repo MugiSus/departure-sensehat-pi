@@ -107,8 +107,8 @@ export function compileTimetable(data) {
     const color = readColor(route.color, `${field}.color`);
     let announcement;
     if (shortName !== undefined) {
-      if (typeof shortName !== 'string' || !/^[A-Z↑↓]+(?: [A-Z↑↓]+)*$/.test(shortName)) {
-        throw new Error(`${field}.shortName must use uppercase letters, spaces, or ↑ and ↓`);
+      if (typeof shortName !== 'string' || !/^[A-Za-z↑↓]+(?: [A-Za-z↑↓]+)*$/.test(shortName)) {
+        throw new Error(`${field}.shortName must use English letters, spaces, or ↑ and ↓`);
       }
       const glyphs = Array.from(shortName, character => ANNOUNCEMENT_GLYPHS[character]);
       const width = glyphs.reduce((total, glyph) => total + glyph[0].length + LETTER_GAP, -LETTER_GAP);

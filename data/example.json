@@ -3,7 +3,7 @@
   "routes": [
     {
       "id": "kanachu-shonandai-keio",
-      "shortName": "KANACHU",
+      "shortName": "kanachu",
       "name": "神奈中バス",
       "from": "湘南台駅西口",
       "to": "慶応大学 本館前",
@@ -25,7 +25,7 @@
     },
     {
       "id": "odakyu-enoshima-up",
-      "shortName": "ODAKYU ↑",
+      "shortName": "odakyu ↑",
       "name": "小田急江ノ島線（上り）",
       "from": "湘南台",
       "to": "相模大野方面",
@@ -51,7 +51,7 @@
     },
     {
       "id": "odakyu-enoshima-down",
-      "shortName": "ODAKYU ↓",
+      "shortName": "odakyu ↓",
       "name": "小田急江ノ島線（下り）",
       "from": "湘南台",
       "to": "藤沢方面",
@@ -77,7 +77,7 @@
     },
     {
       "id": "sotetsu-izumino",
-      "shortName": "SOTETSU",
+      "shortName": "sotetsu",
       "name": "相鉄いずみ野線",
       "from": "湘南台",
       "to": "二俣川方面",
@@ -104,7 +104,7 @@
     },
     {
       "id": "yokohama-blue",
-      "shortName": "BLUE LINE",
+      "shortName": "blue line",
       "name": "横浜市営地下鉄ブルーライン",
       "from": "湘南台",
       "to": "あざみ野方面",
