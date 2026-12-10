@@ -1,12 +1,13 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { DISPLAY_REFRESH_MS, cycleRoute, displayFor, ledRgb, matrixPixels, nextDeparture } from './engine.mjs';
+import { DISPLAY_REFRESH_MS, announcementFor, cycleRoute, displayFor, ledRgb, matrixPixels, nextDeparture } from './engine.mjs';
 
 export function startPi(timetable, label) {
   const bridgeFile = fileURLToPath(new URL('../hardware/sense_hat_bridge.py', import.meta.url));
   const bridge = spawn('python3', ['-u', bridgeFile], { stdio: ['pipe', 'pipe', 'inherit'] });
   let routeIndex = 0;
+  let announcementAt = null;
   let lastFrame;
   let refreshTimer;
   let stopTimer;
@@ -16,7 +17,7 @@ export function startPi(timetable, label) {
     const now = Date.now();
     const route = timetable.routes[routeIndex];
     const departure = nextDeparture(timetable, route, now);
-    const display = displayFor(route, departure, now);
+    const display = announcementFor(route, announcementAt, performance.now()) ?? displayFor(route, departure, now);
     const frame = display?.key ?? '';
 
     if (frame === lastFrame || bridge.stdin.writableNeedDrain) return;
@@ -59,6 +60,10 @@ export function startPi(timetable, label) {
       refreshTimer = setInterval(refresh, DISPLAY_REFRESH_MS);
     } else if ((line === 'up' || line === 'down') && refreshTimer !== undefined) {
       routeIndex = cycleRoute(routeIndex, line, timetable.routes.length);
+      announcementAt = performance.now();
+      refresh();
+    } else if (line === 'middle' && announcementAt !== null) {
+      announcementAt = null;
       refresh();
     }
   });

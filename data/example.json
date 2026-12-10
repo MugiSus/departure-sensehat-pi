@@ -3,11 +3,11 @@
   "routes": [
     {
       "id": "kanachu-shonandai-keio",
-      "idleAnimation": "glider",
+      "shortName": "KANACHU",
       "name": "神奈中バス",
       "from": "湘南台駅西口",
       "to": "慶応大学 本館前",
-      "color": "#FF3864",
+      "color": "#FFFFFF",
       "schedule": {
         "weekday": [
           { "time": "07:12", "color": "#FF3864", "service": "急行" },
@@ -25,42 +25,86 @@
     },
     {
       "id": "odakyu-enoshima-up",
+      "shortName": "ODAKYU ↑",
       "name": "小田急江ノ島線（上り）",
       "from": "湘南台",
       "to": "相模大野方面",
-      "color": "#54BFFF",
+      "color": "#0080FF",
       "schedule": {
-        "weekday": ["06:13", "12:27", "18:41", "24:19"],
-        "saturday": ["07:15", "13:22", "20:36"],
-        "holiday": ["08:14", "14:28", "21:39"]
+        "weekday": [
+          { "time": "06:13", "service": "各駅停車" },
+          { "time": "12:27", "color": "#FF0000", "service": "急行" },
+          { "time": "18:41", "color": "#FFB000", "service": "快速急行" },
+          { "time": "24:19", "service": "各駅停車" }
+        ],
+        "saturday": [
+          { "time": "07:15", "service": "各駅停車" },
+          { "time": "13:22", "color": "#FFB000", "service": "快速急行" },
+          { "time": "20:36", "service": "各駅停車" }
+        ],
+        "holiday": [
+          { "time": "08:14", "service": "各駅停車" },
+          { "time": "14:28", "color": "#FFB000", "service": "快速急行" },
+          { "time": "21:39", "service": "各駅停車" }
+        ]
       }
     },
     {
       "id": "odakyu-enoshima-down",
+      "shortName": "ODAKYU ↓",
       "name": "小田急江ノ島線（下り）",
       "from": "湘南台",
       "to": "藤沢方面",
-      "color": "#78D8F9",
+      "color": "#0080FF",
       "schedule": {
-        "weekday": ["06:23", "12:37", "18:51", "24:31"],
-        "saturday": ["07:25", "13:32", "20:46"],
-        "holiday": ["08:24", "14:38", "21:49"]
+        "weekday": [
+          { "time": "06:23", "service": "各駅停車" },
+          { "time": "12:37", "color": "#FF0000", "service": "急行" },
+          { "time": "18:51", "color": "#FFB000", "service": "快速急行" },
+          { "time": "24:31", "service": "各駅停車" }
+        ],
+        "saturday": [
+          { "time": "07:25", "service": "各駅停車" },
+          { "time": "13:32", "color": "#FFB000", "service": "快速急行" },
+          { "time": "20:46", "service": "各駅停車" }
+        ],
+        "holiday": [
+          { "time": "08:24", "service": "各駅停車" },
+          { "time": "14:38", "color": "#FFB000", "service": "快速急行" },
+          { "time": "21:49", "service": "各駅停車" }
+        ]
       }
     },
     {
       "id": "sotetsu-izumino",
+      "shortName": "SOTETSU",
       "name": "相鉄いずみ野線",
       "from": "湘南台",
       "to": "二俣川方面",
       "color": "#FFAC55",
       "schedule": {
-        "weekday": ["06:18", "12:32", "18:46", "24:22"],
-        "saturday": ["07:20", "13:27", "20:41"],
-        "holiday": ["08:19", "14:33", "21:44"]
+        "weekday": [
+          { "time": "06:18", "color": "#FF0000", "service": "通勤急行" },
+          { "time": "06:41", "color": "#FF8000", "service": "通勤特急" },
+          { "time": "12:32", "color": "#0080FF", "service": "快速" },
+          { "time": "18:46", "color": "#FF8000", "service": "特急" },
+          { "time": "24:22", "color": "#FFFFFF", "service": "各駅停車" }
+        ],
+        "saturday": [
+          { "time": "07:20", "color": "#FFFFFF", "service": "各駅停車" },
+          { "time": "13:27", "color": "#0080FF", "service": "快速" },
+          { "time": "20:41", "color": "#FF8000", "service": "特急" }
+        ],
+        "holiday": [
+          { "time": "08:19", "color": "#FFFFFF", "service": "各駅停車" },
+          { "time": "14:33", "color": "#0080FF", "service": "快速" },
+          { "time": "21:44", "color": "#FF8000", "service": "特急" }
+        ]
       }
     },
     {
       "id": "yokohama-blue",
+      "shortName": "BLUE LINE",
       "name": "横浜市営地下鉄ブルーライン",
       "from": "湘南台",
       "to": "あざみ野方面",

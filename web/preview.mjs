@@ -1,6 +1,6 @@
 import {
-  COUNTDOWN_MS, DISPLAY_REFRESH_MS, MATRIX_SIZE, compileTimetable, cycleRoute, displayFor, formatJst,
-  ledRgb, matrixPixels, nextDeparture,
+  COUNTDOWN_MS, DISPLAY_REFRESH_MS, MATRIX_SIZE, announcementFor, compileTimetable, cycleRoute,
+  displayFor, formatJst, ledRgb, matrixPixels, nextDeparture,
 } from './engine.mjs';
 
 const { timetable: data, label } = JSON.parse(document.getElementById('timetable').textContent);
@@ -19,6 +19,7 @@ matrix.append(...cells);
 document.getElementById('schedule-label').textContent = label;
 
 let routeIndex = 0;
+let announcementAt = null;
 let demoUntil = null;
 let lastFrame;
 
@@ -37,8 +38,10 @@ function refresh() {
   service.hidden = !departure?.service;
   updateText(seconds, remainingMs === null ? '—' : String(Math.floor(remainingMs / 1000)));
 
-  const demoRemainingMs = demoUntil === null ? null : Math.max(0, demoUntil - performance.now());
-  const display = displayFor(route, departure, now, demoRemainingMs);
+  const elapsedClock = performance.now();
+  const demoRemainingMs = demoUntil === null ? null : Math.max(0, demoUntil - elapsedClock);
+  const announcement = announcementFor(route, announcementAt, elapsedClock);
+  const display = announcement ?? displayFor(route, departure, now, demoRemainingMs);
   const frame = display?.key ?? '';
   if (frame !== lastFrame) {
     if (display !== null) {
@@ -51,9 +54,11 @@ function refresh() {
   }
 
   let ledValue = '消灯';
+  if (display?.kind === 'announcement') ledValue = display.text;
   if (display?.kind === 'glider') ledValue = 'グライダー';
   if (display?.kind === 'countdown') ledValue = `${display.digits}${display.unit === 'min' ? '分' : '秒'}`;
-  updateText(matrixLabel, `${demoUntil === null ? 'LED表示' : 'デモ表示'} · ${ledValue}`);
+  const label = announcement !== null || demoUntil === null ? 'LED表示' : 'デモ表示';
+  updateText(matrixLabel, `${label} · ${ledValue}`);
 }
 
 function showRoute() {
@@ -65,12 +70,18 @@ function showRoute() {
 
 function move(direction) {
   routeIndex = cycleRoute(routeIndex, direction, timetable.routes.length);
+  announcementAt = performance.now();
   showRoute();
 }
 
 document.getElementById('route-up').addEventListener('click', () => move('up'));
 document.getElementById('route-down').addEventListener('click', () => move('down'));
 document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    announcementAt = null;
+    refresh();
+    return;
+  }
   if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
   event.preventDefault();
   if (!event.repeat) move(event.key === 'ArrowUp' ? 'up' : 'down');

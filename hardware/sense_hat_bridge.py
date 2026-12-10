@@ -34,7 +34,7 @@ def main():
                     sense.set_pixels(json.loads(line))
 
             for event in sense.stick.get_events():
-                if event.action == "pressed" and event.direction in ("up", "down"):
+                if event.action == "pressed" and event.direction in ("up", "down", "middle"):
                     print(event.direction, flush=True)
     finally:
         sense.clear()
