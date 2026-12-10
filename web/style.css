@@ -1,0 +1,170 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #f1f4f4;
+  background: #141719;
+  --surface: #1f2426;
+  --muted: #b1bbbf;
+  --border: #3a4449;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  width: min(100% - 2rem, 49rem);
+  margin: clamp(1.5rem, 6vw, 5rem) auto;
+}
+
+.page-heading {
+  margin-bottom: 1.25rem;
+}
+
+h1, h2, p, figure, dl, dd {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 6vw, 2.4rem);
+  line-height: 1.12;
+}
+
+#schedule-label {
+  margin-top: 0.45rem;
+  color: var(--muted);
+}
+
+.simulator {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: clamp(1.25rem, 4vw, 2.25rem);
+  align-items: start;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+
+.matrix {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  gap: 3%;
+  aspect-ratio: 1;
+  padding: 5%;
+  background: #0e1011;
+  border: 1px solid var(--border);
+  border-radius: 0.7rem;
+}
+
+.matrix span {
+  border-radius: 21%;
+  background: #292f32;
+}
+
+.matrix .lit {
+  background: var(--led-color);
+  box-shadow: 0 0 0.25rem var(--led-color);
+}
+
+figcaption {
+  margin-top: 0.55rem;
+  color: var(--muted);
+  text-align: center;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.route-selector {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  align-items: start;
+}
+
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+#route-path {
+  margin-top: 0.35rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.route-buttons {
+  display: grid;
+  flex: none;
+  gap: 0.35rem;
+}
+
+.route-buttons button {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: inherit;
+  background: #2c3438;
+  border: 1px solid var(--border);
+  border-radius: 0.45rem;
+  font: inherit;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.route-buttons button:hover {
+  background: #39454b;
+}
+
+:focus-visible {
+  outline: 2px solid #a0d9f2;
+  outline-offset: 3px;
+}
+
+dl {
+  display: grid;
+  gap: 0.85rem;
+  margin: 1rem 0;
+  padding: 1rem 0;
+  border-block: 1px solid var(--border);
+}
+
+dt, #service {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+dd {
+  margin-top: 0.2rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.demo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2rem;
+  cursor: pointer;
+}
+
+.demo input {
+  margin: 0;
+  accent-color: #a0d9f2;
+}
+
+@media (max-width: 36rem) {
+  .simulator {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  figure {
+    width: min(100%, 19rem);
+    margin-inline: auto;
+  }
+}

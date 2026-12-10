@@ -1,0 +1,76 @@
+{
+  "holidays": ["2027-01-01"],
+  "routes": [
+    {
+      "id": "kanachu-shonandai-keio",
+      "idleAnimation": "glider",
+      "name": "神奈中バス",
+      "from": "湘南台駅西口",
+      "to": "慶応大学 本館前",
+      "color": "#FF3864",
+      "schedule": {
+        "weekday": [
+          { "time": "07:12", "color": "#FF3864", "service": "急行" },
+          { "time": "12:34", "color": "#FFFFFF", "service": "普通" },
+          { "time": "19:46", "color": "#FF3864", "service": "急行" },
+          { "time": "25:48", "color": "#FFFFFF", "service": "普通" }
+        ],
+        "saturday": [
+          { "time": "09:18", "color": "#FFFFFF", "service": "普通" },
+          { "time": "16:42", "color": "#FF3864", "service": "急行" }
+        ],
+        "holiday": []
+      },
+      "overrides": { "2027-01-01": [] }
+    },
+    {
+      "id": "odakyu-enoshima-up",
+      "name": "小田急江ノ島線（上り）",
+      "from": "湘南台",
+      "to": "相模大野方面",
+      "color": "#54BFFF",
+      "schedule": {
+        "weekday": ["06:13", "12:27", "18:41", "24:19"],
+        "saturday": ["07:15", "13:22", "20:36"],
+        "holiday": ["08:14", "14:28", "21:39"]
+      }
+    },
+    {
+      "id": "odakyu-enoshima-down",
+      "name": "小田急江ノ島線（下り）",
+      "from": "湘南台",
+      "to": "藤沢方面",
+      "color": "#78D8F9",
+      "schedule": {
+        "weekday": ["06:23", "12:37", "18:51", "24:31"],
+        "saturday": ["07:25", "13:32", "20:46"],
+        "holiday": ["08:24", "14:38", "21:49"]
+      }
+    },
+    {
+      "id": "sotetsu-izumino",
+      "name": "相鉄いずみ野線",
+      "from": "湘南台",
+      "to": "二俣川方面",
+      "color": "#FFAC55",
+      "schedule": {
+        "weekday": ["06:18", "12:32", "18:46", "24:22"],
+        "saturday": ["07:20", "13:27", "20:41"],
+        "holiday": ["08:19", "14:33", "21:44"]
+      }
+    },
+    {
+      "id": "yokohama-blue",
+      "name": "横浜市営地下鉄ブルーライン",
+      "from": "湘南台",
+      "to": "あざみ野方面",
+      "color": "#666CFF",
+      "schedule": {
+        "weekday": ["06:33", "12:47", "19:01", "24:35"],
+        "saturday": ["07:35", "13:42", "20:56"],
+        "holiday": ["08:34", "14:48", "21:59"]
+      },
+      "overrides": { "2027-01-01": ["08:43", "14:57", "22:08"] }
+    }
+  ]
+}

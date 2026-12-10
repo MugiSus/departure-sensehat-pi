@@ -1,2 +1,62 @@
 # departure-sensehat-pi
-Departure countdown for Raspberry Pi Sense HAT, with a local web simulator
+
+Raspberry Pi の Sense HAT に、次の発車までの残り時間を表示します。PC の Web プレビューも実機と同じ時刻計算と 8×8 LED 描画を使います。
+
+## PC でプレビュー
+
+Node.js 18 以降で、プロジェクトのディレクトリから起動します。
+
+```sh
+node app.mjs
+```
+
+起動後に [ローカルプレビュー](http://127.0.0.1:8766/) を開きます。画面の矢印ボタンかキーボードの `↑` `↓` で、時刻表の並び順に路線を切り替えます。ページには日本時間の発車予定時刻と残り秒数が表示されます。ポートを変更するには `PORT` を指定します。
+
+**デモ表示**をオンにすると、LED だけが10分からカウントダウンします。発車予定時刻と残り秒数には選択中の路線の時刻表が引き続き反映されます。オフにしてからオンにするとデモが再スタートします。
+
+読み取り専用の HTTP サーバーが、時刻表をページに埋め込んで配信します。ページとファイルはループバックアドレスから配信され、残り時間はブラウザー内で更新されます。プレビューは Node.js の標準ライブラリで動作します。
+
+## 時刻表の JSON
+
+起動時は `SCHEDULE_FILE` で指定したファイルを優先し、未指定なら `local/shonandai.json` を読み込みます。どちらもなければ、プレビューは [架空のサンプル](data/example.json) を使い、その旨を画面と起動ログに表示します。指定した時刻表や配置済みの時刻表は、読み取りエラーや書式エラーがあると起動時に報告されます。時刻表の変更後は再起動してください。`local/` は Git の除外対象です。
+
+```sh
+SCHEDULE_FILE=data/example.json node app.mjs
+```
+
+`holidays` には祝日と振替休日を日本時間の日付（`YYYY-MM-DD`）で指定します。`routes` の配列順が切り替え順です。各路線に、一意の ASCII の `id`、`name`、`from`、`to`、既定色の `color`（`#RRGGBB`）、`weekday`・`saturday`・`holiday` の配列を持つ `schedule` を指定します。`holiday` は日曜と `holidays` に含まれる日付に適用されます。土曜が祝日の場合も同じです。`source` には公式時刻表の URL を任意で記録できます。
+
+任意の `overrides` で、日本時間の日付ごとにその運行日の時刻をまとめて差し替えられます。空配列ならその運行日は運休です。時刻は `HH:MM` 形式で入力します。`24:xx` と `25:xx` は日付をまたぐ便に使い、前の運行日のダイヤや上書きが適用されます。時刻は昇順に並べ替え、同一リスト内の重複は先頭の設定を採用します。異なる運行日の便が同じ実時刻に重なる場合は、前の運行日の設定を採用します。
+
+`"09:05"` のように時刻だけを指定した便は路線の既定色で点灯します。`schedule` と `overrides` の時刻配列では、便ごとの色を `color` で指定できます。任意の `service` ラベルは発車予定時刻の横に表示されます。例えば急行を赤みの強いピンク、普通を白で表示するバス路線は次のように指定します。
+
+```json
+[
+  { "time": "09:05", "color": "#FF3864", "service": "急行" },
+  { "time": "09:20", "color": "#FFFFFF", "service": "普通" }
+]
+```
+
+バス路線に `"idleAnimation": "glider"` を追加すると、次の便まで20分以上あるときや発車予定がないときにグライダーが点灯します。路線の既定色で0.25秒ごとに右下から左上へ進み、画面外へ抜ける動作を10秒周期で繰り返します。
+
+## Raspberry Pi 3 Model B
+
+64ビット版 Raspberry Pi OS に Node.js 18 以降、Python 3、公式の `sense-hat` パッケージが必要です。Pi のシステム時計を同期し、実行アカウントから LED のフレームバッファとジョイスティックにアクセスできるようにします。 [Sense HAT の公式セットアップ手順](https://www.raspberrypi.com/documentation/accessories/sense-hat.html)
+
+`local/shonandai.json` に時刻表を配置するか、`SCHEDULE_FILE` にパスを指定して起動します。
+
+```sh
+node app.mjs --pi
+```
+
+Pi モードは Python ブリッジ経由で Sense HAT を操作します。HTTP リスナーを開くのは PC プレビューモードだけです。ジョイスティックの上下で路線を選択します。発車10分前に点灯し、切り上げた分数を表示します。残り100秒未満では秒表示に切り替わり、0.5秒ごとに RGB の強度を全点灯と半分で切り替えます。分表示のときは上部の左、秒表示のときは上部の右に点が灯ります。デーモンを停止すると消灯します。
+
+起動時に自動実行するには、プロジェクトを `/opt/departure-sensehat-pi` に置き、同梱の systemd テンプレートを使います。以下は Pi でアプリを実行するアカウントで操作してください。ユニット名にそのアカウントが入り、`input`、`video`、`i2c` グループで実行します。そのアカウントから時刻表を読み取れるようにしてください。配置先や Node.js のパスが異なる場合は `WorkingDirectory` と `ExecStart` を調整します。異常終了時は systemd が再起動します。
+
+```sh
+sudo install -m 0644 deploy/departure-sensehat@.service /etc/systemd/system/departure-sensehat@.service
+sudo systemctl daemon-reload
+departure_unit=$(systemd-escape --template=departure-sensehat@.service "$(id -un)")
+sudo systemctl enable --now "$departure_unit"
+journalctl -u "$departure_unit" -f
+```

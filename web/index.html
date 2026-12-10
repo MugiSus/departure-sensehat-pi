@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>発車カウントダウン</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <header class="page-heading">
+      <h1>発車カウントダウン</h1>
+      <p id="schedule-label"></p>
+    </header>
+
+    <section class="simulator" aria-label="Sense HAT シミュレーター">
+      <figure>
+        <div id="matrix" class="matrix" aria-hidden="true"></div>
+        <figcaption id="matrix-label">LED表示</figcaption>
+      </figure>
+
+      <div class="details">
+        <div class="route-selector">
+          <div aria-live="polite" aria-atomic="true">
+            <h2 id="route-name"></h2>
+            <p id="route-path"></p>
+          </div>
+          <div class="route-buttons" role="group" aria-label="路線切り替え">
+            <button type="button" id="route-up" aria-label="前の路線（↑キー）" title="前の路線">↑</button>
+            <button type="button" id="route-down" aria-label="次の路線（↓キー）" title="次の路線">↓</button>
+          </div>
+        </div>
+
+        <dl>
+          <div>
+            <dt>次の発車時刻（日本時間）</dt>
+            <dd><span id="departure-time">—</span> <span id="service" hidden></span></dd>
+          </div>
+          <div>
+            <dt>残り時間（秒）</dt>
+            <dd id="seconds">—</dd>
+          </div>
+        </dl>
+
+        <label class="demo"><input id="demo" type="checkbox"> デモ表示</label>
+      </div>
+    </section>
+    <noscript>プレビューを使うには JavaScript を有効にしてください。</noscript>
+  </main>
+
+  <script id="timetable" type="application/json"><!-- TIMETABLE --></script>
+  <script type="module" src="/preview.mjs"></script>
+</body>
+</html>

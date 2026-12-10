@@ -1,0 +1,16 @@
+[Unit]
+Description=Departure countdown on Raspberry Pi Sense HAT
+
+[Service]
+Type=simple
+User=%I
+SupplementaryGroups=input video i2c
+WorkingDirectory=/opt/departure-sensehat-pi
+ExecStart=/usr/bin/node /opt/departure-sensehat-pi/app.mjs --pi
+Restart=on-failure
+RestartSec=3s
+KillMode=mixed
+TimeoutStopSec=5s
+
+[Install]
+WantedBy=multi-user.target

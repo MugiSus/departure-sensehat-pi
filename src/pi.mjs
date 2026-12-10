@@ -1,0 +1,65 @@
+import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import { DISPLAY_REFRESH_MS, cycleRoute, displayFor, ledRgb, matrixPixels, nextDeparture } from './engine.mjs';
+
+export function startPi(timetable, label) {
+  const bridgeFile = fileURLToPath(new URL('../hardware/sense_hat_bridge.py', import.meta.url));
+  const bridge = spawn('python3', ['-u', bridgeFile], { stdio: ['pipe', 'pipe', 'inherit'] });
+  let routeIndex = 0;
+  let lastFrame;
+  let refreshTimer;
+  let stopTimer;
+  let stopping = false;
+
+  function refresh() {
+    const now = Date.now();
+    const route = timetable.routes[routeIndex];
+    const departure = nextDeparture(timetable, route, now);
+    const display = displayFor(route, departure, now);
+    const frame = display?.key ?? '';
+
+    if (frame === lastFrame || bridge.stdin.writableNeedDrain) return;
+    const off = [0, 0, 0];
+    const lit = display === null ? off : ledRgb(display.color, display.brightness);
+    const pixels = matrixPixels(display).map(pixel => pixel ? lit : off);
+    bridge.stdin.write(`${JSON.stringify(pixels)}\n`);
+    lastFrame = frame;
+  }
+
+  function stop(error) {
+    if (stopping) return;
+    stopping = true;
+    clearInterval(refreshTimer);
+    if (error) {
+      console.error(error.message);
+      process.exitCode = 1;
+    }
+    // EOF gives the bridge time to clear the LEDs before it exits.
+    bridge.stdin.end();
+    stopTimer = setTimeout(() => bridge.kill('SIGKILL'), 3000);
+    stopTimer.unref();
+  }
+
+  process.once('SIGINT', () => stop());
+  process.once('SIGTERM', () => stop());
+  bridge.on('error', stop);
+  bridge.stdin.on('error', stop);
+  bridge.on('close', (code, signal) => {
+    if (!stopping) stop(new Error(`Sense HAT bridge exited (${signal ?? `code ${code}`})`));
+    clearTimeout(stopTimer);
+  });
+
+  const messages = createInterface({ input: bridge.stdout });
+  messages.on('line', line => {
+    if (stopping) return;
+    if (line === 'ready' && refreshTimer === undefined) {
+      console.log(`Sense HAT ready (${label})`);
+      refresh();
+      refreshTimer = setInterval(refresh, DISPLAY_REFRESH_MS);
+    } else if ((line === 'up' || line === 'down') && refreshTimer !== undefined) {
+      routeIndex = cycleRoute(routeIndex, line, timetable.routes.length);
+      refresh();
+    }
+  });
+}
