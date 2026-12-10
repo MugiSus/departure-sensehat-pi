@@ -32,20 +32,20 @@
       "color": "#0080FF",
       "schedule": {
         "weekday": [
-          { "time": "06:13", "service": "各駅停車" },
+          { "time": "06:13", "color": "#FFFFFF", "service": "各駅停車" },
           { "time": "12:27", "color": "#FF0000", "service": "急行" },
           { "time": "18:41", "color": "#FFB000", "service": "快速急行" },
-          { "time": "24:19", "service": "各駅停車" }
+          { "time": "24:19", "color": "#FFFFFF", "service": "各駅停車" }
         ],
         "saturday": [
-          { "time": "07:15", "service": "各駅停車" },
+          { "time": "07:15", "color": "#FFFFFF", "service": "各駅停車" },
           { "time": "13:22", "color": "#FFB000", "service": "快速急行" },
-          { "time": "20:36", "service": "各駅停車" }
+          { "time": "20:36", "color": "#FFFFFF", "service": "各駅停車" }
         ],
         "holiday": [
-          { "time": "08:14", "service": "各駅停車" },
+          { "time": "08:14", "color": "#FFFFFF", "service": "各駅停車" },
           { "time": "14:28", "color": "#FFB000", "service": "快速急行" },
-          { "time": "21:39", "service": "各駅停車" }
+          { "time": "21:39", "color": "#FFFFFF", "service": "各駅停車" }
         ]
       }
     },
@@ -58,20 +58,20 @@
       "color": "#0080FF",
       "schedule": {
         "weekday": [
-          { "time": "06:23", "service": "各駅停車" },
+          { "time": "06:23", "color": "#FFFFFF", "service": "各駅停車" },
           { "time": "12:37", "color": "#FF0000", "service": "急行" },
           { "time": "18:51", "color": "#FFB000", "service": "快速急行" },
-          { "time": "24:31", "service": "各駅停車" }
+          { "time": "24:31", "color": "#FFFFFF", "service": "各駅停車" }
         ],
         "saturday": [
-          { "time": "07:25", "service": "各駅停車" },
+          { "time": "07:25", "color": "#FFFFFF", "service": "各駅停車" },
           { "time": "13:32", "color": "#FFB000", "service": "快速急行" },
-          { "time": "20:46", "service": "各駅停車" }
+          { "time": "20:46", "color": "#FFFFFF", "service": "各駅停車" }
         ],
         "holiday": [
-          { "time": "08:24", "service": "各駅停車" },
+          { "time": "08:24", "color": "#FFFFFF", "service": "各駅停車" },
           { "time": "14:38", "color": "#FFB000", "service": "快速急行" },
-          { "time": "21:49", "service": "各駅停車" }
+          { "time": "21:49", "color": "#FFFFFF", "service": "各駅停車" }
         ]
       }
     },
@@ -111,27 +111,27 @@
       "color": "#666CFF",
       "schedule": {
         "weekday": [
-          { "time": "06:33", "service": "普通" },
+          { "time": "06:33", "color": "#FFFFFF", "service": "普通" },
           { "time": "12:47", "color": "#FF0000", "service": "快速" },
-          { "time": "19:01", "service": "普通" },
-          { "time": "24:35", "service": "普通" }
+          { "time": "19:01", "color": "#FFFFFF", "service": "普通" },
+          { "time": "24:35", "color": "#FFFFFF", "service": "普通" }
         ],
         "saturday": [
-          { "time": "07:35", "service": "普通" },
+          { "time": "07:35", "color": "#FFFFFF", "service": "普通" },
           { "time": "13:42", "color": "#FF0000", "service": "快速" },
-          { "time": "20:56", "service": "普通" }
+          { "time": "20:56", "color": "#FFFFFF", "service": "普通" }
         ],
         "holiday": [
-          { "time": "08:34", "service": "普通" },
+          { "time": "08:34", "color": "#FFFFFF", "service": "普通" },
           { "time": "14:48", "color": "#FF0000", "service": "快速" },
-          { "time": "21:59", "service": "普通" }
+          { "time": "21:59", "color": "#FFFFFF", "service": "普通" }
         ]
       },
       "overrides": {
         "2027-01-01": [
-          { "time": "08:43", "service": "普通" },
+          { "time": "08:43", "color": "#FFFFFF", "service": "普通" },
           { "time": "14:57", "color": "#FF0000", "service": "快速" },
-          { "time": "22:08", "service": "普通" }
+          { "time": "22:08", "color": "#FFFFFF", "service": "普通" }
         ]
       }
     }
