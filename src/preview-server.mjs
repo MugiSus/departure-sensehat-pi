@@ -6,6 +6,7 @@ const ASSETS = [
   ['/style.css', '../web/style.css', 'text/css'],
   ['/preview.mjs', '../web/preview.mjs', 'text/javascript'],
   ['/engine.mjs', './engine.mjs', 'text/javascript'],
+  ['/sense-hat-font.mjs', './sense-hat-font.mjs', 'text/javascript'],
 ];
 
 export async function startPreview(timetable, label) {

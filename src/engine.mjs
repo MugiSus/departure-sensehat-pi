@@ -1,7 +1,10 @@
+import { ANNOUNCEMENT_GLYPHS } from './sense-hat-font.mjs';
+
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 const JST_OFFSET_MS = 9 * 60 * MINUTE_MS;
 const DAY_TYPES = ['weekday', 'saturday', 'holiday'];
+const SECONDS_DISPLAY_MS = 100_000;
 
 export const COUNTDOWN_MS = 10 * MINUTE_MS;
 export const MATRIX_SIZE = 8;
@@ -11,7 +14,7 @@ const GLIDER_PERIOD_MS = 10_000;
 const GLIDER_STEP_MS = 250;
 const GLIDER_WAIT_MS = 20 * MINUTE_MS;
 const ANNOUNCEMENT_STEP_MS = 100;
-const LETTER_ADVANCE = 4;
+const LETTER_GAP = 1;
 
 const DIGITS = [
   ['111', '101', '101', '101', '111'],
@@ -25,37 +28,6 @@ const DIGITS = [
   ['111', '101', '111', '101', '111'],
   ['111', '101', '111', '001', '111'],
 ];
-
-const LETTERS = {
-  A: ['010', '101', '111', '101', '101'],
-  B: ['110', '101', '110', '101', '110'],
-  C: ['111', '100', '100', '100', '111'],
-  D: ['110', '101', '101', '101', '110'],
-  E: ['111', '100', '110', '100', '111'],
-  F: ['111', '100', '110', '100', '100'],
-  G: ['111', '100', '101', '101', '111'],
-  H: ['101', '101', '111', '101', '101'],
-  I: ['111', '010', '010', '010', '111'],
-  J: ['001', '001', '001', '101', '111'],
-  K: ['101', '101', '110', '101', '101'],
-  L: ['100', '100', '100', '100', '111'],
-  M: ['101', '111', '111', '101', '101'],
-  N: ['101', '111', '111', '111', '101'],
-  O: ['111', '101', '101', '101', '111'],
-  P: ['110', '101', '110', '100', '100'],
-  Q: ['111', '101', '101', '111', '001'],
-  R: ['110', '101', '110', '101', '101'],
-  S: ['111', '100', '111', '001', '111'],
-  T: ['111', '010', '010', '010', '010'],
-  U: ['101', '101', '101', '101', '111'],
-  V: ['101', '101', '101', '101', '010'],
-  W: ['101', '101', '111', '111', '101'],
-  X: ['101', '101', '010', '101', '101'],
-  Y: ['101', '101', '010', '010', '010'],
-  Z: ['111', '001', '010', '100', '111'],
-  '↑': ['010', '111', '010', '010', '010'],
-  '↓': ['010', '010', '010', '111', '010'],
-};
 
 // Four Conway glider generations repeat one column left and one row up.
 const GLIDER_PHASES = [
@@ -133,8 +105,14 @@ export function compileTimetable(data) {
       }
     }
     const color = readColor(route.color, `${field}.color`);
-    if (shortName !== undefined && (typeof shortName !== 'string' || !/^[A-Z↑↓]+(?: [A-Z↑↓]+)*$/.test(shortName))) {
-      throw new Error(`${field}.shortName must use uppercase letters, spaces, or ↑ and ↓`);
+    let announcement;
+    if (shortName !== undefined) {
+      if (typeof shortName !== 'string' || !/^[A-Z↑↓]+(?: [A-Z↑↓]+)*$/.test(shortName)) {
+        throw new Error(`${field}.shortName must use uppercase letters, spaces, or ↑ and ↓`);
+      }
+      const glyphs = Array.from(shortName, character => ANNOUNCEMENT_GLYPHS[character]);
+      const width = glyphs.reduce((total, glyph) => total + glyph[0].length + LETTER_GAP, -LETTER_GAP);
+      announcement = { text: shortName, glyphs, width };
     }
     if (!isRecord(route.schedule)) throw new Error(`${field}.schedule must be an object`);
 
@@ -153,7 +131,7 @@ export function compileTimetable(data) {
 
     const hasRegularService = Object.values(schedule).some(departures => departures.length > 0);
     const overrideDays = [...overrides.keys()].filter(day => overrides.get(day).length > 0).sort((a, b) => a - b);
-    return { name, from, to, color, shortName, schedule, overrides, hasRegularService, overrideDays };
+    return { name, from, to, color, announcement, schedule, overrides, hasRegularService, overrideDays };
   });
 
   return { holidays, routes };
@@ -206,21 +184,22 @@ export function formatJst(at) {
 }
 
 export function announcementFor(route, startedAt, now) {
-  const text = route.shortName;
-  if (startedAt === null || text === undefined) return null;
+  if (startedAt === null || route.announcement === undefined) return null;
 
   const column = MATRIX_SIZE - 1 - Math.floor((now - startedAt) / ANNOUNCEMENT_STEP_MS);
-  const width = text.length * LETTER_ADVANCE - 1;
+  const { text, glyphs, width } = route.announcement;
   if (column + width <= 0) return null;
-  return { kind: 'announcement', text, column, color: '#FFFFFF', brightness: 1, key: `announcement/${text}/${column}` };
+  return { kind: 'announcement', text, glyphs, column, color: '#FFFFFF', brightness: 1, key: `announcement/${text}/${column}` };
 }
 
 function countdown(remainingMs) {
   if (remainingMs === null || remainingMs < 0 || remainingMs > COUNTDOWN_MS) return null;
 
-  const seconds = remainingMs < 100_000;
+  const seconds = remainingMs < SECONDS_DISPLAY_MS;
   const value = seconds ? Math.floor(remainingMs / 1000) : Math.ceil(remainingMs / MINUTE_MS);
-  const dim = seconds && Math.floor((100_000 - remainingMs) / 500) % 2 === 1;
+  const elapsedMs = (seconds ? SECONDS_DISPLAY_MS : COUNTDOWN_MS) - remainingMs;
+  const brightnessInterval = seconds ? 500 : 1000;
+  const dim = Math.floor(elapsedMs / brightnessInterval) % 2 === 1;
   return { digits: String(value).padStart(2, '0'), unit: seconds ? 's' : 'min', brightness: dim ? 0.5 : 1 };
 }
 
@@ -243,10 +222,10 @@ export function displayFor(route, departure, now, demoRemainingMs = null) {
 }
 
 function drawGlyph(pixels, glyph, left, top) {
-  for (let x = 0; x < 3; x += 1) {
+  for (let x = 0; x < glyph[0].length; x += 1) {
     const column = left + x;
     if (column < 0 || column >= MATRIX_SIZE) continue;
-    for (let y = 0; y < 5; y += 1) {
+    for (let y = 0; y < glyph.length; y += 1) {
       if (glyph[y][x] === '1') pixels[(top + y) * MATRIX_SIZE + column] = true;
     }
   }
@@ -270,15 +249,17 @@ export function matrixPixels(display) {
   }
 
   if (display.kind === 'announcement') {
-    for (const [index, letter] of Array.from(display.text).entries()) {
-      if (letter !== ' ') drawGlyph(pixels, LETTERS[letter], display.column + index * LETTER_ADVANCE, 1);
+    let column = display.column;
+    for (const glyph of display.glyphs) {
+      drawGlyph(pixels, glyph, column, 0);
+      column += glyph[0].length + LETTER_GAP;
     }
     return pixels;
   }
 
-  // The bottom five rows hold two glyphs with one column between them.
+  // Leave one row below the digits and one column between them.
   for (const [index, digit] of Array.from(display.digits).entries()) {
-    drawGlyph(pixels, DIGITS[Number(digit)], index === 0 ? 1 : 5, 3);
+    drawGlyph(pixels, DIGITS[Number(digit)], index === 0 ? 1 : 5, 2);
   }
   return pixels;
 }
