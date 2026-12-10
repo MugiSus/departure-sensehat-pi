@@ -25,7 +25,7 @@
     },
     {
       "id": "odakyu-enoshima-up",
-      "shortName": "odakyu ↑",
+      "shortName": "odakyu↑",
       "name": "小田急江ノ島線（上り）",
       "from": "湘南台",
       "to": "相模大野方面",
@@ -51,7 +51,7 @@
     },
     {
       "id": "odakyu-enoshima-down",
-      "shortName": "odakyu ↓",
+      "shortName": "odakyu↓",
       "name": "小田急江ノ島線（下り）",
       "from": "湘南台",
       "to": "藤沢方面",
@@ -104,17 +104,36 @@
     },
     {
       "id": "yokohama-blue",
-      "shortName": "blue line",
+      "shortName": "blueline",
       "name": "横浜市営地下鉄ブルーライン",
       "from": "湘南台",
       "to": "あざみ野方面",
       "color": "#666CFF",
       "schedule": {
-        "weekday": ["06:33", "12:47", "19:01", "24:35"],
-        "saturday": ["07:35", "13:42", "20:56"],
-        "holiday": ["08:34", "14:48", "21:59"]
+        "weekday": [
+          { "time": "06:33", "service": "普通" },
+          { "time": "12:47", "color": "#FF0000", "service": "快速" },
+          { "time": "19:01", "service": "普通" },
+          { "time": "24:35", "service": "普通" }
+        ],
+        "saturday": [
+          { "time": "07:35", "service": "普通" },
+          { "time": "13:42", "color": "#FF0000", "service": "快速" },
+          { "time": "20:56", "service": "普通" }
+        ],
+        "holiday": [
+          { "time": "08:34", "service": "普通" },
+          { "time": "14:48", "color": "#FF0000", "service": "快速" },
+          { "time": "21:59", "service": "普通" }
+        ]
       },
-      "overrides": { "2027-01-01": ["08:43", "14:57", "22:08"] }
+      "overrides": {
+        "2027-01-01": [
+          { "time": "08:43", "service": "普通" },
+          { "time": "14:57", "color": "#FF0000", "service": "快速" },
+          { "time": "22:08", "service": "普通" }
+        ]
+      }
     }
   ]
 }
