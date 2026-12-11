@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import {
-  DISPLAY_REFRESH_MS, announcementFor, cycleRoute, departureAnimationFor, displayFor, matrixRgb, nextDeparture,
+  announcementFor, cycleRoute, departureAnimationFor, displayFor, displayRefreshMs, matrixRgb, nextDeparture,
 } from './engine.mjs';
 
 export function startPi(timetable, label) {
@@ -24,6 +24,8 @@ export function startPi(timetable, label) {
       ?? departureAnimationFor(timetable, route, now)
       ?? displayFor(route, departure, now);
     const frame = display?.key ?? '';
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(refresh, displayRefreshMs(display));
 
     if (frame === lastFrame || bridge.stdin.writableNeedDrain) return;
     const frameJson = JSON.stringify(matrixRgb(display));
@@ -37,7 +39,7 @@ export function startPi(timetable, label) {
   function stop(error) {
     if (stopping) return;
     stopping = true;
-    clearInterval(refreshTimer);
+    clearTimeout(refreshTimer);
     if (error) {
       console.error(error.message);
       process.exitCode = 1;
@@ -63,7 +65,6 @@ export function startPi(timetable, label) {
     if (line === 'ready' && refreshTimer === undefined) {
       console.log(`Sense HAT ready (${label})`);
       refresh();
-      refreshTimer = setInterval(refresh, DISPLAY_REFRESH_MS);
     } else if ((line === 'up' || line === 'down') && refreshTimer !== undefined) {
       routeIndex = cycleRoute(routeIndex, line, timetable.routes.length);
       announcementAt = performance.now();

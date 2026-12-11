@@ -1,6 +1,6 @@
 import {
-  DEMO_COUNTDOWN_MS, DISPLAY_REFRESH_MS, MATRIX_SIZE, announcementFor, compileTimetable, cycleRoute,
-  departureAnimationFor, displayFor, formatJst, matrixRgb, nextDeparture,
+  DEMO_COUNTDOWN_MS, MATRIX_SIZE, announcementFor, compileTimetable, cycleRoute, departureAnimationFor,
+  displayFor, displayRefreshMs, formatJst, matrixRgb, nextDeparture,
 } from './engine.mjs';
 
 const { timetable: data, label } = JSON.parse(document.getElementById('timetable').textContent);
@@ -22,6 +22,7 @@ let routeIndex = 0;
 let announcementAt = null;
 let demoUntil = null;
 let lastFrame;
+let refreshTimer;
 
 function updateText(element, text) {
   if (element.textContent !== text) element.textContent = text;
@@ -45,6 +46,8 @@ function refresh() {
     ?? (demoRemainingMs === null ? departureAnimationFor(timetable, route, now) : null)
     ?? displayFor(route, departure, now, demoRemainingMs);
   const frame = display?.key ?? '';
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(refresh, displayRefreshMs(display));
   if (frame !== lastFrame) {
     const pixels = matrixRgb(display);
     cells.forEach((cell, index) => {
@@ -99,5 +102,4 @@ function updateDemo() {
 demo.addEventListener('change', updateDemo);
 demo.checked = false;
 showRoute();
-setInterval(refresh, DISPLAY_REFRESH_MS);
 document.addEventListener('visibilitychange', refresh);

@@ -8,9 +8,9 @@ const DAY_TYPES = ['weekday', 'saturday', 'holiday'];
 export const COUNTDOWN_MS = 30 * MINUTE_MS;
 export const DEMO_COUNTDOWN_MS = 10 * MINUTE_MS;
 export const MATRIX_SIZE = 8;
-export const DISPLAY_REFRESH_MS = 1_000 / 60;
+const DISPLAY_REFRESH_MS = 50;
+const SECONDS_REFRESH_MS = 1_000 / 60;
 const METER_PAIR_COUNT = MATRIX_SIZE / 2;
-const METER_PAIR_MS = MINUTE_MS / METER_PAIR_COUNT;
 const RGB_MAX = 255;
 
 const GLIDER_PERIOD_MS = 10_000;
@@ -232,11 +232,12 @@ function countdown(remainingMs) {
   if (remainingMs === null || remainingMs < 0 || remainingMs > COUNTDOWN_MS) return null;
 
   const seconds = remainingMs < MINUTE_MS;
-  const value = Math.floor(remainingMs / (seconds ? 1000 : MINUTE_MS));
+  const unitMs = seconds ? 1_000 : MINUTE_MS;
+  const value = Math.floor(remainingMs / unitMs);
   const elapsedMs = (seconds ? MINUTE_MS : COUNTDOWN_MS) - remainingMs;
   const brightnessInterval = seconds ? 500 : 1000;
   const dim = Math.floor(elapsedMs / brightnessInterval) % 2 === 1;
-  const meter = Math.round((remainingMs % MINUTE_MS) * RGB_MAX / METER_PAIR_MS);
+  const meter = Math.round((remainingMs % unitMs) * RGB_MAX * METER_PAIR_COUNT / unitMs);
   return { digits: String(value), unit: seconds ? 's' : 'min', meter, brightness: dim ? 0.5 : 1 };
 }
 
@@ -256,6 +257,10 @@ export function displayFor(route, departure, now, demoRemainingMs = null) {
   }
 
   return null;
+}
+
+export function displayRefreshMs(display) {
+  return display?.unit === 's' ? SECONDS_REFRESH_MS : DISPLAY_REFRESH_MS;
 }
 
 function drawGlyph(pixels, glyph, left, top, brightness) {
