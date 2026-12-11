@@ -1,5 +1,5 @@
 import {
-  COUNTDOWN_MS, DISPLAY_REFRESH_MS, MATRIX_SIZE, announcementFor, compileTimetable, cycleRoute,
+  DEMO_COUNTDOWN_MS, DISPLAY_REFRESH_MS, MATRIX_SIZE, announcementFor, compileTimetable, cycleRoute,
   departureAnimationFor, displayFor, formatJst, ledRgb, matrixPixels, nextDeparture,
 } from './engine.mjs';
 
@@ -91,7 +91,7 @@ document.addEventListener('keydown', event => {
 });
 
 function updateDemo() {
-  demoUntil = demo.checked ? performance.now() + COUNTDOWN_MS : null;
+  demoUntil = demo.checked ? performance.now() + DEMO_COUNTDOWN_MS : null;
   refresh();
 }
 

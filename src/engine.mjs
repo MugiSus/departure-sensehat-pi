@@ -6,13 +6,14 @@ const JST_OFFSET_MS = 9 * 60 * MINUTE_MS;
 const DAY_TYPES = ['weekday', 'saturday', 'holiday'];
 const SECONDS_DISPLAY_MS = 100_000;
 
-export const COUNTDOWN_MS = 10 * MINUTE_MS;
+export const COUNTDOWN_MS = 30 * MINUTE_MS;
+export const DEMO_COUNTDOWN_MS = 10 * MINUTE_MS;
 export const MATRIX_SIZE = 8;
 export const DISPLAY_REFRESH_MS = 50;
 
 const GLIDER_PERIOD_MS = 10_000;
-const GLIDER_WAIT_MS = 20 * MINUTE_MS;
-const LIFE_STEP_MS = 250;
+const GLIDER_STEP_MS = 250;
+const MWSS_STEP_MS = 125;
 const ANNOUNCEMENT_STEP_MS = 100;
 const LETTER_GAP = 1;
 
@@ -205,7 +206,7 @@ export function departureAnimationFor(timetable, route, now) {
   const at = Math.floor(now / MINUTE_MS) * MINUTE_MS;
   if (now === at) return null;
 
-  const generation = Math.floor((now - at) / LIFE_STEP_MS);
+  const generation = Math.floor((now - at) / MWSS_STEP_MS);
   const { left, top, glyph } = MWSS_PHASES[generation % MWSS_PHASES.length];
   const column = MATRIX_SIZE - 1 + left - 2 * Math.floor(generation / MWSS_PHASES.length);
   if (column + glyph[0].length <= 0) return null;
@@ -237,9 +238,9 @@ export function displayFor(route, departure, now, demoRemainingMs = null) {
     return { kind: 'countdown', ...value, color, key };
   }
 
-  if (demoRemainingMs === null && (remainingMs === null || remainingMs >= GLIDER_WAIT_MS)) {
+  if (demoRemainingMs === null && (remainingMs === null || remainingMs > COUNTDOWN_MS)) {
     const elapsed = now - Math.floor(now / GLIDER_PERIOD_MS) * GLIDER_PERIOD_MS;
-    const generation = Math.floor(elapsed / LIFE_STEP_MS);
+    const generation = Math.floor(elapsed / GLIDER_STEP_MS);
     return { kind: 'glider', generation, color: route.color, brightness: 1, key: `${route.color}/glider/${generation}` };
   }
 
