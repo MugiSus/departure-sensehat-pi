@@ -13,6 +13,7 @@ export const DISPLAY_REFRESH_MS = 50;
 
 const GLIDER_PERIOD_MS = 10_000;
 const GLIDER_STEP_MS = 250;
+const DEPARTURE_ANIMATION_MS = 5_000;
 const MWSS_STEP_MS = 125;
 const ANNOUNCEMENT_STEP_MS = 100;
 const LETTER_GAP = 1;
@@ -202,20 +203,20 @@ export function announcementFor(route, startedAt, now) {
 }
 
 export function departureAnimationFor(timetable, route, now) {
-  // Departures are minute-aligned, and the flight ends within that minute.
+  // Departures are minute-aligned, and the display resumes within that minute.
   const at = Math.floor(now / MINUTE_MS) * MINUTE_MS;
-  if (now === at) return null;
-
-  const generation = Math.floor((now - at) / MWSS_STEP_MS);
-  const { left, top, glyph } = MWSS_PHASES[generation % MWSS_PHASES.length];
-  const column = MATRIX_SIZE - 1 + left - 2 * Math.floor(generation / MWSS_PHASES.length);
-  if (column + glyph[0].length <= 0) return null;
+  const elapsed = now - at;
+  if (elapsed === 0 || elapsed >= DEPARTURE_ANIMATION_MS) return null;
 
   const departed = nextDeparture(timetable, route, at);
   if (departed?.at !== at) return null;
 
+  const generation = Math.floor(elapsed / MWSS_STEP_MS);
+  const { left, top, glyph } = MWSS_PHASES[generation % MWSS_PHASES.length];
+  const column = MATRIX_SIZE - 1 + left - 2 * Math.floor(generation / MWSS_PHASES.length);
   const { color } = departed;
-  return { kind: 'mwss', glyph, column, top, color, brightness: 1, key: `${color}/mwss/${generation}` };
+  const key = column + glyph[0].length <= 0 ? 'mwss/offscreen' : `${color}/mwss/${generation}`;
+  return { kind: 'mwss', glyph, column, top, color, brightness: 1, key };
 }
 
 function countdown(remainingMs) {
