@@ -20,7 +20,7 @@ node app.mjs
 
 ## 時刻表の JSON
 
-起動時は `SCHEDULE_FILE` で指定したファイルを優先し、未指定なら `local/shonandai.json` を読み込みます。どちらもなければ、プレビューは [架空のサンプル](data/example.json) を使い、その旨を画面と起動ログに表示します。指定した時刻表や配置済みの時刻表は、読み取りエラーや書式エラーがあると起動時に報告されます。時刻表の変更後は再起動してください。`local/` は Git の除外対象です。
+起動時は `SCHEDULE_FILE` で指定したファイルを優先し、未指定ならリポジトリに同梱の [湘南台の時刻表](local/shonandai.json) を読み込みます。どちらもなければ、プレビューは [架空のサンプル](data/example.json) を使い、その旨を画面と起動ログに表示します。指定した時刻表や配置済みの時刻表は、読み取りエラーや書式エラーがあると起動時に報告されます。時刻表の変更後は再起動してください。端末ごとの時刻表は `local/` に別名で置き、`SCHEDULE_FILE` で指定できます。
 
 ```sh
 SCHEDULE_FILE=data/example.json node app.mjs
@@ -47,7 +47,7 @@ SCHEDULE_FILE=data/example.json node app.mjs
 
 64ビット版 Raspberry Pi OS に Node.js 18 以降、Python 3、公式の `sense-hat` パッケージが必要です。Pi のシステム時計を同期し、実行アカウントから LED のフレームバッファとジョイスティックにアクセスできるようにします。 [Sense HAT の公式セットアップ手順](https://www.raspberrypi.com/documentation/accessories/sense-hat.html)
 
-`local/shonandai.json` に時刻表を配置するか、`SCHEDULE_FILE` にパスを指定して起動します。
+リポジトリに同梱の湘南台の時刻表で起動できます。別の時刻表を使う場合は `SCHEDULE_FILE` にパスを指定します。
 
 ```sh
 node app.mjs --pi
