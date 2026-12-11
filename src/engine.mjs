@@ -304,11 +304,12 @@ function matrixLevels(display) {
     return pixels;
   }
 
+  const digitTop = 1; // Leave one row empty above the bottom meter.
   if (display.digits.length === 1) {
-    drawGlyph(pixels, WIDE_DIGITS[Number(display.digits)], 2, 1, brightness);
+    drawGlyph(pixels, WIDE_DIGITS[Number(display.digits)], 2, digitTop, brightness);
   } else {
     for (const [index, digit] of Array.from(display.digits).entries()) {
-      drawGlyph(pixels, DIGITS[Number(digit)], index === 0 ? 1 : 5, 2, brightness);
+      drawGlyph(pixels, DIGITS[Number(digit)], index === 0 ? 1 : 5, digitTop, brightness);
     }
   }
 
