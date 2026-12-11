@@ -16,7 +16,7 @@ const LED_BRIGHTNESS = 0.5;
 const LED_GAMMA = 2.2;
 
 const GLIDER_STEP_MS = 250;
-const GLIDER_INTERVAL_GENERATIONS = 29;
+const GLIDER_INTERVAL_GENERATIONS = 26;
 const GLIDER_PERIOD_MS = GLIDER_INTERVAL_GENERATIONS * GLIDER_STEP_MS;
 const DEPARTURE_ANIMATION_MS = 5_000;
 const MWSS_STEP_MS = 125;
@@ -282,12 +282,12 @@ function matrixLevels(display) {
   const { brightness } = display;
 
   if (display.kind === 'glider') {
-    // Launch the next glider as the first cells of the previous one leave the display.
+    // The one-column shift and launch interval keep five cells visible through the overlap.
     for (const generation of [display.generation, display.generation + GLIDER_INTERVAL_GENERATIONS]) {
       const phase = GLIDER_PHASES[generation % GLIDER_PHASES.length];
       const offset = MATRIX_SIZE - 1 - Math.floor(generation / GLIDER_PHASES.length);
       for (const [x, y] of phase) {
-        const column = offset + x;
+        const column = offset + x + 1;
         const row = offset + y;
         if (column >= 0 && column < MATRIX_SIZE && row >= 0 && row < MATRIX_SIZE) {
           pixels[row * MATRIX_SIZE + column] = brightness;
