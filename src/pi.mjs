@@ -1,7 +1,9 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import { DISPLAY_REFRESH_MS, announcementFor, cycleRoute, displayFor, ledRgb, matrixPixels, nextDeparture } from './engine.mjs';
+import {
+  DISPLAY_REFRESH_MS, announcementFor, cycleRoute, departureAnimationFor, displayFor, ledRgb, matrixPixels, nextDeparture,
+} from './engine.mjs';
 
 export function startPi(timetable, label) {
   const bridgeFile = fileURLToPath(new URL('../hardware/sense_hat_bridge.py', import.meta.url));
@@ -17,7 +19,9 @@ export function startPi(timetable, label) {
     const now = Date.now();
     const route = timetable.routes[routeIndex];
     const departure = nextDeparture(timetable, route, now);
-    const display = announcementFor(route, announcementAt, performance.now()) ?? displayFor(route, departure, now);
+    const display = announcementFor(route, announcementAt, performance.now())
+      ?? departureAnimationFor(timetable, route, now)
+      ?? displayFor(route, departure, now);
     const frame = display?.key ?? '';
 
     if (frame === lastFrame || bridge.stdin.writableNeedDrain) return;

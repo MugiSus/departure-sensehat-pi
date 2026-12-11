@@ -43,6 +43,8 @@ SCHEDULE_FILE=data/example.json node app.mjs
 
 次の便まで20分以上あるときや発車予定がないときは、どの路線でもグライダーが点灯します。路線の既定色で0.25秒ごとに右下から左上へ進み、画面外へ抜ける動作を10秒周期で繰り返します。
 
+発車直後は、その便の色で Conway のライフゲームの中型宇宙船（MWSS）が LED の右端から左へ一度通過します。0.25秒ごとに世代が進み、約6秒で左端から抜けると次の便の通常表示に戻ります。路線名のスクロールと Web のデモ表示が優先されます。
+
 ## Raspberry Pi 3 Model B
 
 64ビット版 Raspberry Pi OS に Node.js 18 以降、Python 3、公式の `sense-hat` パッケージが必要です。Pi のシステム時計を同期し、実行アカウントから LED のフレームバッファとジョイスティックにアクセスできるようにします。 [Sense HAT の公式セットアップ手順](https://www.raspberrypi.com/documentation/accessories/sense-hat.html)

@@ -1,6 +1,6 @@
 import {
   COUNTDOWN_MS, DISPLAY_REFRESH_MS, MATRIX_SIZE, announcementFor, compileTimetable, cycleRoute,
-  displayFor, formatJst, ledRgb, matrixPixels, nextDeparture,
+  departureAnimationFor, displayFor, formatJst, ledRgb, matrixPixels, nextDeparture,
 } from './engine.mjs';
 
 const { timetable: data, label } = JSON.parse(document.getElementById('timetable').textContent);
@@ -41,7 +41,9 @@ function refresh() {
   const elapsedClock = performance.now();
   const demoRemainingMs = demoUntil === null ? null : Math.max(0, demoUntil - elapsedClock);
   const announcement = announcementFor(route, announcementAt, elapsedClock);
-  const display = announcement ?? displayFor(route, departure, now, demoRemainingMs);
+  const display = announcement
+    ?? (demoRemainingMs === null ? departureAnimationFor(timetable, route, now) : null)
+    ?? displayFor(route, departure, now, demoRemainingMs);
   const frame = display?.key ?? '';
   if (frame !== lastFrame) {
     if (display !== null) {
@@ -56,6 +58,7 @@ function refresh() {
   let ledValue = '消灯';
   if (display?.kind === 'announcement') ledValue = display.text;
   if (display?.kind === 'glider') ledValue = 'グライダー';
+  if (display?.kind === 'mwss') ledValue = '中型宇宙船（MWSS）';
   if (display?.kind === 'countdown') ledValue = `${display.digits}${display.unit === 'min' ? '分' : '秒'}`;
   const label = announcement !== null || demoUntil === null ? 'LED表示' : 'デモ表示';
   updateText(matrixLabel, `${label} · ${ledValue}`);

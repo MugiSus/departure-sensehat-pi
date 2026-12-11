@@ -11,8 +11,8 @@ export const MATRIX_SIZE = 8;
 export const DISPLAY_REFRESH_MS = 50;
 
 const GLIDER_PERIOD_MS = 10_000;
-const GLIDER_STEP_MS = 250;
 const GLIDER_WAIT_MS = 20 * MINUTE_MS;
+const LIFE_STEP_MS = 250;
 const ANNOUNCEMENT_STEP_MS = 100;
 const LETTER_GAP = 1;
 
@@ -35,6 +35,14 @@ const GLIDER_PHASES = [
   [[1, -1], [0, 0], [1, 0], [0, 1], [2, 1]],
   [[0, -1], [1, -1], [0, 0], [2, 0], [0, 1]],
   [[0, -1], [1, -1], [-1, 0], [0, 0], [1, 1]],
+];
+
+// The standard Conway MWSS repeats two columns to the left every four generations.
+const MWSS_PHASES = [
+  { left: 0, top: 0, glyph: ['000100', '010001', '100000', '100001', '111110'] },
+  { left: -1, top: 2, glyph: ['011000', '110111', '011111', '001110'] },
+  { left: -1, top: 2, glyph: ['111110', '100001', '100000', '010001', '000100'] },
+  { left: -2, top: 1, glyph: ['001110', '011111', '110111', '011000'] },
 ];
 
 function isRecord(value) {
@@ -192,6 +200,23 @@ export function announcementFor(route, startedAt, now) {
   return { kind: 'announcement', text, glyphs, column, color: '#FFFFFF', brightness: 1, key: `announcement/${text}/${column}` };
 }
 
+export function departureAnimationFor(timetable, route, now) {
+  // Departures are minute-aligned, and the flight ends within that minute.
+  const at = Math.floor(now / MINUTE_MS) * MINUTE_MS;
+  if (now === at) return null;
+
+  const generation = Math.floor((now - at) / LIFE_STEP_MS);
+  const { left, top, glyph } = MWSS_PHASES[generation % MWSS_PHASES.length];
+  const column = MATRIX_SIZE - 1 + left - 2 * Math.floor(generation / MWSS_PHASES.length);
+  if (column + glyph[0].length <= 0) return null;
+
+  const departed = nextDeparture(timetable, route, at);
+  if (departed?.at !== at) return null;
+
+  const { color } = departed;
+  return { kind: 'mwss', glyph, column, top, color, brightness: 1, key: `${color}/mwss/${generation}` };
+}
+
 function countdown(remainingMs) {
   if (remainingMs === null || remainingMs < 0 || remainingMs > COUNTDOWN_MS) return null;
 
@@ -214,7 +239,7 @@ export function displayFor(route, departure, now, demoRemainingMs = null) {
 
   if (demoRemainingMs === null && (remainingMs === null || remainingMs >= GLIDER_WAIT_MS)) {
     const elapsed = now - Math.floor(now / GLIDER_PERIOD_MS) * GLIDER_PERIOD_MS;
-    const generation = Math.floor(elapsed / GLIDER_STEP_MS);
+    const generation = Math.floor(elapsed / LIFE_STEP_MS);
     return { kind: 'glider', generation, color: route.color, brightness: 1, key: `${route.color}/glider/${generation}` };
   }
 
@@ -254,6 +279,11 @@ export function matrixPixels(display) {
       drawGlyph(pixels, glyph, column, 0);
       column += glyph[0].length + LETTER_GAP;
     }
+    return pixels;
+  }
+
+  if (display.kind === 'mwss') {
+    drawGlyph(pixels, display.glyph, display.column, display.top);
     return pixels;
   }
 
