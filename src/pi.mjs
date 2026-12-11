@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import {
-  DISPLAY_REFRESH_MS, announcementFor, cycleRoute, departureAnimationFor, displayFor, ledRgb, matrixPixels, nextDeparture,
+  DISPLAY_REFRESH_MS, announcementFor, cycleRoute, departureAnimationFor, displayFor, matrixRgb, nextDeparture,
 } from './engine.mjs';
 
 export function startPi(timetable, label) {
@@ -11,6 +11,7 @@ export function startPi(timetable, label) {
   let routeIndex = 0;
   let announcementAt = null;
   let lastFrame;
+  let lastFrameJson;
   let refreshTimer;
   let stopTimer;
   let stopping = false;
@@ -25,10 +26,11 @@ export function startPi(timetable, label) {
     const frame = display?.key ?? '';
 
     if (frame === lastFrame || bridge.stdin.writableNeedDrain) return;
-    const off = [0, 0, 0];
-    const lit = display === null ? off : ledRgb(display.color, display.brightness);
-    const pixels = matrixPixels(display).map(pixel => pixel ? lit : off);
-    bridge.stdin.write(`${JSON.stringify(pixels)}\n`);
+    const frameJson = JSON.stringify(matrixRgb(display));
+    if (frameJson !== lastFrameJson) {
+      bridge.stdin.write(`${frameJson}\n`);
+      lastFrameJson = frameJson;
+    }
     lastFrame = frame;
   }
 

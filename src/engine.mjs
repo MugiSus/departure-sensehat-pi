@@ -4,12 +4,14 @@ const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 const JST_OFFSET_MS = 9 * 60 * MINUTE_MS;
 const DAY_TYPES = ['weekday', 'saturday', 'holiday'];
-const SECONDS_DISPLAY_MS = 100_000;
 
 export const COUNTDOWN_MS = 30 * MINUTE_MS;
 export const DEMO_COUNTDOWN_MS = 10 * MINUTE_MS;
 export const MATRIX_SIZE = 8;
-export const DISPLAY_REFRESH_MS = 50;
+export const DISPLAY_REFRESH_MS = 1_000 / 60;
+const METER_PAIR_COUNT = MATRIX_SIZE / 2;
+const METER_PAIR_MS = MINUTE_MS / METER_PAIR_COUNT;
+const RGB_MAX = 255;
 
 const GLIDER_PERIOD_MS = 10_000;
 const GLIDER_STEP_MS = 250;
@@ -30,6 +32,13 @@ const DIGITS = [
   ['111', '101', '111', '101', '111'],
   ['111', '101', '111', '001', '111'],
 ];
+
+const WIDE_DIGIT_OVERRIDES = {
+  4: ['1010', '1010', '1111', '0010', '0010'],
+  7: ['1111', '0001', '0010', '0100', '0100'],
+};
+const WIDE_DIGITS = DIGITS.map((glyph, digit) => WIDE_DIGIT_OVERRIDES[digit] ??
+  glyph.map(([left, middle, right]) => `${left}${middle}${middle}${right}`));
 
 // Four Conway glider generations repeat one column left and one row up.
 const GLIDER_PHASES = [
@@ -222,12 +231,13 @@ export function departureAnimationFor(timetable, route, now) {
 function countdown(remainingMs) {
   if (remainingMs === null || remainingMs < 0 || remainingMs > COUNTDOWN_MS) return null;
 
-  const seconds = remainingMs < SECONDS_DISPLAY_MS;
-  const value = seconds ? Math.floor(remainingMs / 1000) : Math.ceil(remainingMs / MINUTE_MS);
-  const elapsedMs = (seconds ? SECONDS_DISPLAY_MS : COUNTDOWN_MS) - remainingMs;
+  const seconds = remainingMs < MINUTE_MS;
+  const value = Math.floor(remainingMs / (seconds ? 1000 : MINUTE_MS));
+  const elapsedMs = (seconds ? MINUTE_MS : COUNTDOWN_MS) - remainingMs;
   const brightnessInterval = seconds ? 500 : 1000;
   const dim = Math.floor(elapsedMs / brightnessInterval) % 2 === 1;
-  return { digits: String(value).padStart(2, '0'), unit: seconds ? 's' : 'min', brightness: dim ? 0.5 : 1 };
+  const meter = Math.round((remainingMs % MINUTE_MS) * RGB_MAX / METER_PAIR_MS);
+  return { digits: String(value), unit: seconds ? 's' : 'min', meter, brightness: dim ? 0.5 : 1 };
 }
 
 export function displayFor(route, departure, now, demoRemainingMs = null) {
@@ -235,7 +245,7 @@ export function displayFor(route, departure, now, demoRemainingMs = null) {
   const value = countdown(demoRemainingMs ?? remainingMs);
   if (value !== null) {
     const color = departure?.color ?? route.color;
-    const key = `${color}/${value.digits}/${value.unit}/${value.brightness}`;
+    const key = `${color}/${value.digits}/${value.unit}/${value.brightness}/${value.meter}`;
     return { kind: 'countdown', ...value, color, key };
   }
 
@@ -248,19 +258,19 @@ export function displayFor(route, departure, now, demoRemainingMs = null) {
   return null;
 }
 
-function drawGlyph(pixels, glyph, left, top) {
+function drawGlyph(pixels, glyph, left, top, brightness) {
   for (let x = 0; x < glyph[0].length; x += 1) {
     const column = left + x;
     if (column < 0 || column >= MATRIX_SIZE) continue;
     for (let y = 0; y < glyph.length; y += 1) {
-      if (glyph[y][x] === '1') pixels[(top + y) * MATRIX_SIZE + column] = true;
+      if (glyph[y][x] === '1') pixels[(top + y) * MATRIX_SIZE + column] = brightness;
     }
   }
 }
 
-export function matrixPixels(display) {
-  const pixels = new Array(MATRIX_SIZE * MATRIX_SIZE).fill(false);
-  if (display === null) return pixels;
+function matrixLevels(display) {
+  const pixels = new Array(MATRIX_SIZE * MATRIX_SIZE).fill(0);
+  const { brightness } = display;
 
   if (display.kind === 'glider') {
     const phase = GLIDER_PHASES[display.generation % GLIDER_PHASES.length];
@@ -269,7 +279,7 @@ export function matrixPixels(display) {
       const column = offset + x;
       const row = offset + y;
       if (column >= 0 && column < MATRIX_SIZE && row >= 0 && row < MATRIX_SIZE) {
-        pixels[row * MATRIX_SIZE + column] = true;
+        pixels[row * MATRIX_SIZE + column] = brightness;
       }
     }
     return pixels;
@@ -278,24 +288,39 @@ export function matrixPixels(display) {
   if (display.kind === 'announcement') {
     let column = display.column;
     for (const glyph of display.glyphs) {
-      drawGlyph(pixels, glyph, column, 0);
+      drawGlyph(pixels, glyph, column, 0, brightness);
       column += glyph[0].length + LETTER_GAP;
     }
     return pixels;
   }
 
   if (display.kind === 'mwss') {
-    drawGlyph(pixels, display.glyph, display.column, display.top);
+    drawGlyph(pixels, display.glyph, display.column, display.top, brightness);
     return pixels;
   }
 
-  // Leave one row below the digits and one column between them.
-  for (const [index, digit] of Array.from(display.digits).entries()) {
-    drawGlyph(pixels, DIGITS[Number(digit)], index === 0 ? 1 : 5, 2);
+  if (display.digits.length === 1) {
+    drawGlyph(pixels, WIDE_DIGITS[Number(display.digits)], 2, 1, brightness);
+  } else {
+    for (const [index, digit] of Array.from(display.digits).entries()) {
+      drawGlyph(pixels, DIGITS[Number(digit)], index === 0 ? 1 : 5, 2, brightness);
+    }
+  }
+
+  const bottom = (MATRIX_SIZE - 1) * MATRIX_SIZE;
+  for (let edge = 0; edge < METER_PAIR_COUNT; edge += 1) {
+    const innerPairs = METER_PAIR_COUNT - 1 - edge;
+    const level = Math.max(0, Math.min(1, display.meter / RGB_MAX - innerPairs));
+    pixels[bottom + edge] = level;
+    pixels[bottom + MATRIX_SIZE - 1 - edge] = level;
   }
   return pixels;
 }
 
-export function ledRgb(color, brightness) {
-  return [1, 3, 5].map(start => Math.round(Number.parseInt(color.slice(start, start + 2), 16) * brightness));
+export function matrixRgb(display) {
+  const off = [0, 0, 0];
+  if (display === null) return new Array(MATRIX_SIZE * MATRIX_SIZE).fill(off);
+
+  const rgb = [1, 3, 5].map(start => Number.parseInt(display.color.slice(start, start + 2), 16));
+  return matrixLevels(display).map(level => level === 0 ? off : rgb.map(channel => Math.round(channel * level)));
 }

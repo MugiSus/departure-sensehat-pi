@@ -1,6 +1,6 @@
 import {
   DEMO_COUNTDOWN_MS, DISPLAY_REFRESH_MS, MATRIX_SIZE, announcementFor, compileTimetable, cycleRoute,
-  departureAnimationFor, displayFor, formatJst, ledRgb, matrixPixels, nextDeparture,
+  departureAnimationFor, displayFor, formatJst, matrixRgb, nextDeparture,
 } from './engine.mjs';
 
 const { timetable: data, label } = JSON.parse(document.getElementById('timetable').textContent);
@@ -46,12 +46,13 @@ function refresh() {
     ?? displayFor(route, departure, now, demoRemainingMs);
   const frame = display?.key ?? '';
   if (frame !== lastFrame) {
-    if (display !== null) {
-      const rgb = ledRgb(display.color, display.brightness);
-      matrix.style.setProperty('--led-color', `rgb(${rgb.join(', ')})`);
-    }
-    const lit = matrixPixels(display);
-    cells.forEach((cell, index) => cell.classList.toggle('lit', lit[index]));
+    const pixels = matrixRgb(display);
+    cells.forEach((cell, index) => {
+      const rgb = pixels[index];
+      const lit = rgb.some(channel => channel > 0);
+      cell.classList.toggle('lit', lit);
+      if (lit) cell.style.setProperty('--led-color', `rgb(${rgb.join(', ')})`);
+    });
     lastFrame = frame;
   }
 
