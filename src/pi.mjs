@@ -28,7 +28,7 @@ export function startPi(timetable, label) {
     refreshTimer = setTimeout(refresh, displayRefreshMs(display));
 
     if (frame === lastFrame || bridge.stdin.writableNeedDrain) return;
-    const frameJson = JSON.stringify(matrixRgb(display));
+    const frameJson = JSON.stringify(matrixRgb(display, { linearOutput: true }));
     if (frameJson !== lastFrameJson) {
       bridge.stdin.write(`${frameJson}\n`);
       lastFrameJson = frameJson;

@@ -12,9 +12,12 @@ const DISPLAY_REFRESH_MS = 50;
 const SECONDS_REFRESH_MS = 1_000 / 60;
 const METER_PAIR_COUNT = MATRIX_SIZE / 2;
 const RGB_MAX = 255;
+const LED_BRIGHTNESS = 0.5;
+const LED_GAMMA = 2.2;
 
-const GLIDER_PERIOD_MS = 10_000;
 const GLIDER_STEP_MS = 250;
+const GLIDER_INTERVAL_GENERATIONS = 29;
+const GLIDER_PERIOD_MS = GLIDER_INTERVAL_GENERATIONS * GLIDER_STEP_MS;
 const DEPARTURE_ANIMATION_MS = 5_000;
 const MWSS_STEP_MS = 125;
 const ANNOUNCEMENT_STEP_MS = 100;
@@ -279,13 +282,16 @@ function matrixLevels(display) {
   const { brightness } = display;
 
   if (display.kind === 'glider') {
-    const phase = GLIDER_PHASES[display.generation % GLIDER_PHASES.length];
-    const offset = MATRIX_SIZE - 1 - Math.floor(display.generation / GLIDER_PHASES.length);
-    for (const [x, y] of phase) {
-      const column = offset + x;
-      const row = offset + y;
-      if (column >= 0 && column < MATRIX_SIZE && row >= 0 && row < MATRIX_SIZE) {
-        pixels[row * MATRIX_SIZE + column] = brightness;
+    // Launch the next glider as the first cells of the previous one leave the display.
+    for (const generation of [display.generation, display.generation + GLIDER_INTERVAL_GENERATIONS]) {
+      const phase = GLIDER_PHASES[generation % GLIDER_PHASES.length];
+      const offset = MATRIX_SIZE - 1 - Math.floor(generation / GLIDER_PHASES.length);
+      for (const [x, y] of phase) {
+        const column = offset + x;
+        const row = offset + y;
+        if (column >= 0 && column < MATRIX_SIZE && row >= 0 && row < MATRIX_SIZE) {
+          pixels[row * MATRIX_SIZE + column] = brightness;
+        }
       }
     }
     return pixels;
@@ -324,10 +330,17 @@ function matrixLevels(display) {
   return pixels;
 }
 
-export function matrixRgb(display) {
+function correctedChannel(channel, level, linearOutput) {
+  const intensity = LED_BRIGHTNESS * (channel * level / RGB_MAX) ** LED_GAMMA;
+  const output = linearOutput ? intensity : intensity ** (1 / LED_GAMMA);
+  return Math.round(RGB_MAX * output);
+}
+
+export function matrixRgb(display, { linearOutput = false } = {}) {
   const off = [0, 0, 0];
   if (display === null) return new Array(MATRIX_SIZE * MATRIX_SIZE).fill(off);
 
   const rgb = [1, 3, 5].map(start => Number.parseInt(display.color.slice(start, start + 2), 16));
-  return matrixLevels(display).map(level => level === 0 ? off : rgb.map(channel => Math.round(channel * level)));
+  return matrixLevels(display).map(level =>
+    level === 0 ? off : rgb.map(channel => correctedChannel(channel, level, linearOutput)));
 }

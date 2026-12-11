@@ -15,11 +15,14 @@ def main():
     signal.signal(signal.SIGINT, stop)
     signal.signal(signal.SIGTERM, stop)
     sense = SenseHat()
+    previous_gamma = sense.gamma
     stdin = sys.stdin.fileno()
     pending = b""
 
     try:
         sense.clear()
+        # The renderer sends linear LED intensities with its brightness correction applied.
+        sense.gamma = list(range(len(previous_gamma)))
         sense.stick.get_events()
         print("ready", flush=True)
         while True:
@@ -38,6 +41,7 @@ def main():
                     print(event.direction, flush=True)
     finally:
         sense.clear()
+        sense.gamma = previous_gamma
 
 
 if __name__ == "__main__":
