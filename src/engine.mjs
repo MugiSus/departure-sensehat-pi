@@ -239,9 +239,7 @@ function countdown(remainingMs) {
   const elapsedMs = (seconds ? MINUTE_MS : COUNTDOWN_MS) - remainingMs;
   const blinkInterval = seconds ? 500 : 1_000;
   const digitsOn = Math.floor(elapsedMs / blinkInterval) % 2 === 0;
-  const meter = seconds || digitsOn
-    ? Math.round((remainingMs % unitMs) * RGB_MAX * METER_PAIR_COUNT / unitMs)
-    : 0;
+  const meter = Math.round((remainingMs % unitMs) * RGB_MAX * METER_PAIR_COUNT / unitMs);
   return { digits: String(value), unit: seconds ? 's' : 'min', meter, brightness: digitsOn ? 1 : 0 };
 }
 
@@ -321,9 +319,13 @@ function matrixLevels(display) {
   }
 
   const bottom = (MATRIX_SIZE - 1) * MATRIX_SIZE;
+  const meterWidth = display.meter / RGB_MAX;
+  const outerPair = Math.ceil(meterWidth) - 1;
+  const hideOuterPair = display.unit === 'min' && brightness === 0;
   for (let edge = 0; edge < METER_PAIR_COUNT; edge += 1) {
     const innerPairs = METER_PAIR_COUNT - 1 - edge;
-    const level = Math.max(0, Math.min(1, display.meter / RGB_MAX - innerPairs));
+    if (hideOuterPair && innerPairs === outerPair) continue;
+    const level = Math.max(0, Math.min(1, meterWidth - innerPairs));
     pixels[bottom + edge] = level;
     pixels[bottom + MATRIX_SIZE - 1 - edge] = level;
   }
