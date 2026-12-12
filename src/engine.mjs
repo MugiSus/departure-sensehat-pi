@@ -18,7 +18,7 @@ const GLIDER_INTERVAL_GENERATIONS = 26;
 const GLIDER_PERIOD_MS = GLIDER_INTERVAL_GENERATIONS * GLIDER_STEP_MS;
 const DEPARTURE_ANIMATION_MS = 5_000;
 const MWSS_STEP_MS = 125;
-const ANNOUNCEMENT_STEP_MS = 100;
+const ANNOUNCEMENT_STEP_MS = 1_000 / 15;
 const LETTER_GAP = 1;
 
 const DIGITS = [
@@ -196,7 +196,7 @@ export function nextDeparture(timetable, route, now) {
 }
 
 export function cycleRoute(index, direction, routeCount) {
-  const step = direction === 'up' ? -1 : 1;
+  const step = direction === 'up' || direction === 'left' ? -1 : 1;
   return (index + step + routeCount) % routeCount;
 }
 

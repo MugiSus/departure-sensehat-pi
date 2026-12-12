@@ -65,7 +65,7 @@ export function startPi(timetable, label) {
     if (line === 'ready' && refreshTimer === undefined) {
       console.log(`Sense HAT ready (${label})`);
       refresh();
-    } else if ((line === 'up' || line === 'down') && refreshTimer !== undefined) {
+    } else if ((line === 'left' || line === 'right') && refreshTimer !== undefined) {
       routeIndex = cycleRoute(routeIndex, line, timetable.routes.length);
       announcementAt = performance.now();
       refresh();
