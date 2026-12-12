@@ -11,7 +11,6 @@ export const MATRIX_SIZE = 8;
 const DISPLAY_REFRESH_MS = 50;
 const SECONDS_REFRESH_MS = 1_000 / 60;
 const METER_PAIR_COUNT = MATRIX_SIZE / 2;
-const RGB_MAX = 255;
 
 const GLIDER_STEP_MS = 250;
 const GLIDER_INTERVAL_GENERATIONS = 26;
@@ -239,8 +238,8 @@ function countdown(remainingMs) {
   const elapsedMs = (seconds ? MINUTE_MS : COUNTDOWN_MS) - remainingMs;
   const blinkInterval = seconds ? 500 : 1_000;
   const digitsOn = Math.floor(elapsedMs / blinkInterval) % 2 === 0;
-  const meter = Math.round((remainingMs % unitMs) * RGB_MAX * METER_PAIR_COUNT / unitMs);
-  return { digits: String(value), unit: seconds ? 's' : 'min', meter, brightness: digitsOn ? 1 : 0 };
+  const meterPairs = Math.ceil((remainingMs % unitMs) * METER_PAIR_COUNT / unitMs);
+  return { digits: String(value), unit: seconds ? 's' : 'min', meterPairs, brightness: digitsOn ? 1 : 0 };
 }
 
 export function displayFor(route, departure, now, demoRemainingMs = null) {
@@ -248,7 +247,7 @@ export function displayFor(route, departure, now, demoRemainingMs = null) {
   const value = countdown(demoRemainingMs ?? remainingMs);
   if (value !== null) {
     const color = departure?.color ?? route.color;
-    const key = `${color}/${value.digits}/${value.unit}/${value.brightness}/${value.meter}`;
+    const key = `${color}/${value.digits}/${value.unit}/${value.brightness}/${value.meterPairs}`;
     return { kind: 'countdown', ...value, color, key };
   }
 
@@ -318,17 +317,10 @@ function matrixLevels(display) {
     }
   }
 
-  const bottom = (MATRIX_SIZE - 1) * MATRIX_SIZE;
-  const meterWidth = display.meter / RGB_MAX;
-  const outerPair = Math.ceil(meterWidth) - 1;
   const hideOuterPair = display.unit === 'min' && brightness === 0;
-  for (let edge = 0; edge < METER_PAIR_COUNT; edge += 1) {
-    const innerPairs = METER_PAIR_COUNT - 1 - edge;
-    if (hideOuterPair && innerPairs === outerPair) continue;
-    const level = Math.max(0, Math.min(1, meterWidth - innerPairs));
-    pixels[bottom + edge] = level;
-    pixels[bottom + MATRIX_SIZE - 1 - edge] = level;
-  }
+  const visiblePairs = hideOuterPair ? Math.max(0, display.meterPairs - 1) : display.meterPairs;
+  const meterCenter = (MATRIX_SIZE - 1) * MATRIX_SIZE + METER_PAIR_COUNT;
+  pixels.fill(1, meterCenter - visiblePairs, meterCenter + visiblePairs);
   return pixels;
 }
 
@@ -337,6 +329,5 @@ export function matrixRgb(display) {
   if (display === null) return new Array(MATRIX_SIZE * MATRIX_SIZE).fill(off);
 
   const rgb = [1, 3, 5].map(start => Number.parseInt(display.color.slice(start, start + 2), 16));
-  return matrixLevels(display).map(level =>
-    level === 0 ? off : rgb.map(channel => Math.round(channel * level)));
+  return matrixLevels(display).map(level => level === 0 ? off : rgb);
 }
