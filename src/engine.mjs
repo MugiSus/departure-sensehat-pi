@@ -14,6 +14,8 @@ const METER_PAIR_COUNT = MATRIX_SIZE / 2;
 const RGB_MAX = 255;
 const LED_BRIGHTNESS = 0.5;
 const LED_GAMMA = 2.2;
+// Convert half the light output into the input level used by the renderer.
+const COUNTDOWN_DIM_LEVEL = 0.5 ** (1 / LED_GAMMA);
 
 const GLIDER_STEP_MS = 250;
 const GLIDER_INTERVAL_GENERATIONS = 26;
@@ -242,7 +244,7 @@ function countdown(remainingMs) {
   const brightnessInterval = seconds ? 500 : 1000;
   const dim = Math.floor(elapsedMs / brightnessInterval) % 2 === 1;
   const meter = Math.round((remainingMs % unitMs) * RGB_MAX * METER_PAIR_COUNT / unitMs);
-  return { digits: String(value), unit: seconds ? 's' : 'min', meter, brightness: dim ? 0.5 : 1 };
+  return { digits: String(value), unit: seconds ? 's' : 'min', meter, brightness: dim ? COUNTDOWN_DIM_LEVEL : 1 };
 }
 
 export function displayFor(route, departure, now, demoRemainingMs = null) {
