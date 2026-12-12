@@ -237,10 +237,12 @@ function countdown(remainingMs) {
   const unitMs = seconds ? 1_000 : MINUTE_MS;
   const value = Math.floor(remainingMs / unitMs);
   const elapsedMs = (seconds ? MINUTE_MS : COUNTDOWN_MS) - remainingMs;
-  const brightnessInterval = seconds ? 500 : 1000;
-  const dim = Math.floor(elapsedMs / brightnessInterval) % 2 === 1;
-  const meter = Math.round((remainingMs % unitMs) * RGB_MAX * METER_PAIR_COUNT / unitMs);
-  return { digits: String(value), unit: seconds ? 's' : 'min', meter, brightness: dim ? 0.5 : 1 };
+  const blinkInterval = seconds ? 500 : 1_000;
+  const digitsOn = Math.floor(elapsedMs / blinkInterval) % 2 === 0;
+  const meter = seconds || digitsOn
+    ? Math.round((remainingMs % unitMs) * RGB_MAX * METER_PAIR_COUNT / unitMs)
+    : 0;
+  return { digits: String(value), unit: seconds ? 's' : 'min', meter, brightness: digitsOn ? 1 : 0 };
 }
 
 export function displayFor(route, departure, now, demoRemainingMs = null) {
