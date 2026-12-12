@@ -12,10 +12,6 @@ const DISPLAY_REFRESH_MS = 50;
 const SECONDS_REFRESH_MS = 1_000 / 60;
 const METER_PAIR_COUNT = MATRIX_SIZE / 2;
 const RGB_MAX = 255;
-const LED_BRIGHTNESS = 0.5;
-const LED_GAMMA = 2.2;
-// Convert half the light output into the input level used by the renderer.
-const COUNTDOWN_DIM_LEVEL = 0.5 ** (1 / LED_GAMMA);
 
 const GLIDER_STEP_MS = 250;
 const GLIDER_INTERVAL_GENERATIONS = 26;
@@ -244,7 +240,7 @@ function countdown(remainingMs) {
   const brightnessInterval = seconds ? 500 : 1000;
   const dim = Math.floor(elapsedMs / brightnessInterval) % 2 === 1;
   const meter = Math.round((remainingMs % unitMs) * RGB_MAX * METER_PAIR_COUNT / unitMs);
-  return { digits: String(value), unit: seconds ? 's' : 'min', meter, brightness: dim ? COUNTDOWN_DIM_LEVEL : 1 };
+  return { digits: String(value), unit: seconds ? 's' : 'min', meter, brightness: dim ? 0.5 : 1 };
 }
 
 export function displayFor(route, departure, now, demoRemainingMs = null) {
@@ -332,17 +328,11 @@ function matrixLevels(display) {
   return pixels;
 }
 
-function correctedChannel(channel, level, linearOutput) {
-  const intensity = LED_BRIGHTNESS * (channel * level / RGB_MAX) ** LED_GAMMA;
-  const output = linearOutput ? intensity : intensity ** (1 / LED_GAMMA);
-  return Math.round(RGB_MAX * output);
-}
-
-export function matrixRgb(display, { linearOutput = false } = {}) {
+export function matrixRgb(display) {
   const off = [0, 0, 0];
   if (display === null) return new Array(MATRIX_SIZE * MATRIX_SIZE).fill(off);
 
   const rgb = [1, 3, 5].map(start => Number.parseInt(display.color.slice(start, start + 2), 16));
   return matrixLevels(display).map(level =>
-    level === 0 ? off : rgb.map(channel => correctedChannel(channel, level, linearOutput)));
+    level === 0 ? off : rgb.map(channel => Math.round(channel * level)));
 }

@@ -21,8 +21,7 @@ def main():
 
     try:
         sense.clear()
-        # The renderer sends linear LED intensities with its brightness correction applied.
-        sense.gamma = list(range(len(previous_gamma)))
+        sense.low_light = True
         sense.stick.get_events()
         print("ready", flush=True)
         while True:
