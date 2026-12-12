@@ -10,6 +10,7 @@ export const DEMO_COUNTDOWN_MS = 10 * MINUTE_MS;
 export const MATRIX_SIZE = 8;
 const DISPLAY_REFRESH_MS = 50;
 const SECONDS_REFRESH_MS = 1_000 / 60;
+const COUNTDOWN_BLINK_STEP_MS = 500;
 const METER_PAIR_COUNT = MATRIX_SIZE / 2;
 
 const GLIDER_STEP_MS = 250;
@@ -236,8 +237,7 @@ function countdown(remainingMs) {
   const unitMs = seconds ? 1_000 : MINUTE_MS;
   const value = Math.floor(remainingMs / unitMs);
   const elapsedMs = (seconds ? MINUTE_MS : COUNTDOWN_MS) - remainingMs;
-  const blinkInterval = seconds ? 500 : 1_000;
-  const blinkOn = Math.floor(elapsedMs / blinkInterval) % 2 === 0;
+  const blinkOn = Math.floor(elapsedMs / COUNTDOWN_BLINK_STEP_MS) % 2 === 0;
   const remainingPairs = Math.ceil((remainingMs % unitMs) * METER_PAIR_COUNT / unitMs);
   const meterPairs = seconds || blinkOn ? remainingPairs : Math.max(0, remainingPairs - 1);
   const digitsOn = !seconds || blinkOn;
