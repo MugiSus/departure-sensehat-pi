@@ -1,0 +1,18 @@
+[Unit]
+Description=Apply a GitHub update to Departure Sense HAT
+Wants=network-online.target
+After=network-online.target departure-sensehat@%i.service
+
+[Service]
+Type=oneshot
+User=%I
+WorkingDirectory=/opt/departure-sensehat-pi
+EnvironmentFile=/etc/default/departure-sensehat-update
+StateDirectory=departure-sensehat-update-%i
+StateDirectoryMode=0750
+ExecStartPre=+/usr/bin/rm -f -- /var/lib/departure-sensehat-webhook-%i/pending
+ExecStart=/usr/local/lib/departure-sensehat-pi/update.sh %i
+TimeoutStartSec=90s
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+[Unit]
+Description=Receive GitHub push webhooks for Departure Sense HAT
+
+[Service]
+DynamicUser=yes
+EnvironmentFile=/etc/default/departure-sensehat-update
+LoadCredential=github-webhook-secret:/etc/departure-sensehat/github-webhook-secret
+StateDirectory=departure-sensehat-webhook-%i
+StateDirectoryMode=0700
+ExecStart=/usr/bin/node /usr/local/lib/departure-sensehat-pi/webhook.mjs
+Restart=on-failure
+RestartSec=3s
+
+[Install]
+WantedBy=multi-user.target

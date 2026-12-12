@@ -71,3 +71,24 @@ journalctl -u "$departure_unit" -f
 ```
 
 GitHub の更新を Pi に反映するときは、Pi 上のプロジェクトのディレクトリで `git pull --ff-only` を実行し、`sudo systemctl restart "$departure_unit"` でサービスを再起動します。
+
+### GitHub の push で Pi を自動更新する
+
+GitHub の push Webhook を受け取ると、Pi が origin から配信ブランチの最新版を取り込みます。受信サービスは署名とリポジトリ、ブランチを照合します。更新後は表示サービスの起動を確認し、失敗した場合は直前の版へ戻します。Pi の起動時にも配信ブランチを一度確認します。
+
+1. 配信先のリポジトリ名とブランチを、Pi の /etc/default/departure-sensehat-update に設定します。例は DEPARTURE_REPOSITORY=owner/repository と DEPARTURE_UPDATE_REF=refs/heads/main です。
+2. Webhook 専用の秘密鍵を生成し、Pi の /etc/departure-sensehat/github-webhook-secret に root だけが読める権限で保存します。同じ鍵を GitHub の Webhook 設定に登録します。
+3. 表示サービスと同じユーザーで下記を実行します。このユーザーは origin を読み取れ、表示サービスのログを参照でき、パスワードなしで表示サービスを sudo で再起動できる必要があります。
+4. Tailscale Funnel などで Pi の 127.0.0.1:8770 へ HTTPS を転送します。GitHub では、公開 URL の /github-webhook を JSON 形式の push Webhook として登録します。
+
+~~~sh
+sudo install -D -m 0755 deploy/update.sh /usr/local/lib/departure-sensehat-pi/update.sh
+sudo install -D -m 0644 deploy/webhook.mjs /usr/local/lib/departure-sensehat-pi/webhook.mjs
+sudo install -m 0644 deploy/departure-sensehat-webhook@.service deploy/departure-sensehat-update@.service deploy/departure-sensehat-update@.path /etc/systemd/system/
+sudo systemctl daemon-reload
+webhook=$(systemd-escape --template=departure-sensehat-webhook@.service "$(id -un)")
+update=$(systemd-escape --template=departure-sensehat-update@.service "$(id -un)")
+watch=$(systemd-escape --template=departure-sensehat-update@.path "$(id -un)")
+sudo systemctl enable --now "$webhook" "$watch"
+sudo systemctl enable "$update"
+~~~
