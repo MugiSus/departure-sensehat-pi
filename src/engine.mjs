@@ -237,8 +237,10 @@ function countdown(remainingMs) {
   const value = Math.floor(remainingMs / unitMs);
   const elapsedMs = (seconds ? MINUTE_MS : COUNTDOWN_MS) - remainingMs;
   const blinkInterval = seconds ? 500 : 1_000;
-  const digitsOn = Math.floor(elapsedMs / blinkInterval) % 2 === 0;
-  const meterPairs = Math.ceil((remainingMs % unitMs) * METER_PAIR_COUNT / unitMs);
+  const blinkOn = Math.floor(elapsedMs / blinkInterval) % 2 === 0;
+  const remainingPairs = Math.ceil((remainingMs % unitMs) * METER_PAIR_COUNT / unitMs);
+  const meterPairs = seconds || blinkOn ? remainingPairs : Math.max(0, remainingPairs - 1);
+  const digitsOn = !seconds || blinkOn;
   return { digits: String(value), unit: seconds ? 's' : 'min', meterPairs, brightness: digitsOn ? 1 : 0 };
 }
 
@@ -317,10 +319,8 @@ function matrixLevels(display) {
     }
   }
 
-  const hideOuterPair = display.unit === 'min' && brightness === 0;
-  const visiblePairs = hideOuterPair ? Math.max(0, display.meterPairs - 1) : display.meterPairs;
   const meterCenter = (MATRIX_SIZE - 1) * MATRIX_SIZE + METER_PAIR_COUNT;
-  pixels.fill(1, meterCenter - visiblePairs, meterCenter + visiblePairs);
+  pixels.fill(1, meterCenter - display.meterPairs, meterCenter + display.meterPairs);
   return pixels;
 }
 
